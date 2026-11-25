@@ -1,0 +1,5 @@
+# Compiled files
+password_generator
+password_generator.exe
+*.o
+*.out
