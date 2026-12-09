@@ -1,0 +1,24 @@
+name: C Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile with strict warnings
+        run: gcc -std=c99 -Wall -Wextra -Werror -pedantic password_generator.c -o password_generator
+
+      - name: Run interactive CLI smoke test
+        run: |
+          printf '16\ny\ny\ny\ny\n3\nn\n' | ./password_generator > test_output.txt
+          cat test_output.txt
+          grep -q 'Generated passwords (strength: Strong)' test_output.txt
+          grep -q ' 3. ' test_output.txt
+          rm -f test_output.txt password_generator

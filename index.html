@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Password Generator</h1>
+        <p class="subtitle">Interactive web version of <code>password_generator.c</code> — guaranteed character classes, Fisher-Yates shuffle &amp; <code>crypto.getRandomValues</code>.</p>
+      </div>
+      <div class="header-badges" aria-label="Strength summary">
+        <span class="stat-pill">Strength: <strong id="header-strength">Strong</strong></span>
+        <span class="stat-pill">Length: <strong id="header-length">16</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <div class="app-grid">
+      <form id="generator-form" class="card" aria-labelledby="config-heading" novalidate>
+        <h2 id="config-heading">Generator Settings</h2>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="length-range">Password Length (6–64)</label>
+            <output id="length-output" for="length-range" class="length-badge">16</output>
+          </div>
+          <input
+            type="range"
+            id="length-range"
+            name="length"
+            min="6"
+            max="64"
+            step="1"
+            value="16"
+            aria-valuetext="16 characters"
+          >
+          <div class="length-number-row">
+            <label for="length-number" class="hint-label">Exact length:</label>
+            <input
+              type="text"
+              id="length-number"
+              inputmode="numeric"
+              pattern="[0-9]{1,2}"
+              maxlength="2"
+              value="16"
+              aria-describedby="length-error"
+            >
+          </div>
+          <p id="length-error" class="field-error" hidden></p>
+        </div>
+
+        <fieldset class="checkbox-fieldset" aria-describedby="types-error">
+          <legend>Character Types <span aria-hidden="true">*</span></legend>
+          <div class="checkbox-list">
+            <div class="check-item">
+              <input type="checkbox" id="opt-upper" name="upper" checked>
+              <label for="opt-upper">Uppercase letters (<code>A-Z</code>)</label>
+            </div>
+            <div class="check-item">
+              <input type="checkbox" id="opt-lower" name="lower" checked>
+              <label for="opt-lower">Lowercase letters (<code>a-z</code>)</label>
+            </div>
+            <div class="check-item">
+              <input type="checkbox" id="opt-digit" name="digit" checked>
+              <label for="opt-digit">Digits (<code>0-9</code>)</label>
+            </div>
+            <div class="check-item">
+              <input type="checkbox" id="opt-symbol" name="symbol" checked>
+              <label for="opt-symbol">Symbols (<code>!@#$...</code>)</label>
+            </div>
+          </div>
+          <p id="types-error" class="field-error" hidden></p>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="count-input">How many passwords (1–10)</label>
+          <span id="count-hint" class="hint">Matches the C program batch limit of 1 to 10.</span>
+          <input
+            type="text"
+            id="count-input"
+            name="count"
+            inputmode="numeric"
+            pattern="[0-9]{1,2}"
+            maxlength="2"
+            value="3"
+            required
+            aria-describedby="count-hint count-error"
+          >
+          <p id="count-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="strength-box" aria-live="polite">
+          <div class="strength-row">
+            <span>Estimated Strength:</span>
+            <strong id="strength-label" class="strength-badge" data-level="Strong">Strong</strong>
+          </div>
+          <progress id="strength-meter" max="7" value="7">Strong</progress>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Generate Passwords</button>
+      </form>
+
+      <div class="results-column">
+        <section class="card" aria-labelledby="results-heading">
+          <div class="card-header-row">
+            <h2 id="results-heading">Generated Passwords</h2>
+            <span class="copy">
+              <button
+                type="button"
+                id="copy-all-btn"
+                class="btn btn-secondary btn-sm copy-button"
+                command="--copy"
+                commandfor="all-passwords-text"
+                aria-label="Copy all generated passwords"
+              >
+                <span class="copy-label">Copy All</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+
+          <p id="results-meta" class="hint">Generated passwords (strength: <strong id="results-strength">Strong</strong>)</p>
+          <ol id="password-list" class="password-list"></ol>
+          <pre id="all-passwords-text" class="visually-hidden" aria-hidden="true"></pre>
+        </section>
+
+        <section class="card" aria-labelledby="console-heading">
+          <div class="card-header-row">
+            <h2 id="console-heading">C Console Output</h2>
+            <a class="btn btn-secondary btn-sm" href="password_generator.c">View <code>password_generator.c</code></a>
+          </div>
+          <pre id="console-output" class="console-pre"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer container">
+    <p>Password Generator · Uses browser <code>crypto.getRandomValues()</code> · <a href="https://github.com/kaushalsumyythh-gif/password-generator-">GitHub Repository</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

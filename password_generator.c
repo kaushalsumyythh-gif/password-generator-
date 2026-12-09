@@ -13,6 +13,8 @@
  * random source provided by the operating system.
  */
 
+#include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,13 +33,32 @@ static const char SYMBOLS[] = "!@#$%^&*()-_=+[]{};:,.<>?";
 
 static void readLine(const char *prompt, char *buf, size_t size)
 {
+    size_t len;
+    size_t start;
+
     for (;;) {
         printf("%s", prompt);
         if (fgets(buf, (int)size, stdin) == NULL) {
             printf("\nInput closed. Exiting.\n");
             exit(0);
         }
-        buf[strcspn(buf, "\n")] = '\0';
+        if (strchr(buf, '\n') == NULL) {
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF)
+                ;
+        }
+        buf[strcspn(buf, "\r\n")] = '\0';
+
+        len = strlen(buf);
+        while (len > 0 && isspace((unsigned char)buf[len - 1]))
+            buf[--len] = '\0';
+
+        start = 0;
+        while (buf[start] != '\0' && isspace((unsigned char)buf[start]))
+            start++;
+        if (start > 0)
+            memmove(buf, buf + start, len - start + 1);
+
         if (buf[0] != '\0')
             return;
         printf("  Input cannot be empty. Try again.\n");
@@ -46,14 +67,15 @@ static void readLine(const char *prompt, char *buf, size_t size)
 
 static int readInt(const char *prompt, int min, int max)
 {
-    char buf[32];
+    char buf[64];
     char *end;
     long value;
 
     for (;;) {
         readLine(prompt, buf, sizeof buf);
+        errno = 0;
         value = strtol(buf, &end, 10);
-        if (*end == '\0' && value >= min && value <= max)
+        if (errno == 0 && end != buf && *end == '\0' && value >= min && value <= max)
             return (int)value;
         printf("  Please enter a number between %d and %d.\n", min, max);
     }
